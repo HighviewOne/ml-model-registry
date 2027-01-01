@@ -1,6 +1,6 @@
 # ML Model Registry & Deployment Dashboard
 
-A web application for data scientists and ML engineers to register, version, track, and deploy machine learning models through an intuitive dashboard.
+A web application for data scientists and ML engineers to register, version and track machine learning models through an intuitive dashboard.
 
 ## Problem Description
 
@@ -21,35 +21,35 @@ Data science teams face significant challenges when managing machine learning mo
 The **ML Model Registry & Deployment Dashboard** provides:
 
 - **Centralized Model Repository** - A single place to register and store all ML models with their metadata
-- **Version Control** - Track model versions with automatic versioning and comparison capabilities
+- **Version Control** - Keep a version history for each model, with metrics and a changelog per version
 - **Rich Metadata** - Store and query model information including:
   - Model name, description, and tags
   - Framework (scikit-learn, TensorFlow, PyTorch, etc.)
   - Performance metrics (accuracy, F1, RMSE, etc.)
-  - Training dataset information
   - Author and creation timestamps
-- **Deployment Management** - Track deployment status and history across environments (staging, production)
+- **Deployment Status** - Record whether a model is in development, staging, production or archived. The app tracks the status; it does not deploy the model itself
 - **Simple UI** - Intuitive dashboard for non-technical stakeholders to view model inventory
 
 ### Target Users
 
-- **Data Scientists** - Register models, track experiments, compare versions
-- **ML Engineers** - Deploy models, monitor deployment status
+- **Data Scientists** - Register models, record metrics, keep version history
+- **ML Engineers** - Move models through staging and production status
 - **Team Leads** - Get visibility into the ML model inventory and deployment pipeline
 
 ## Features
 
 ### Core Features (MVP)
 
-- [ ] Register new ML models with metadata
-- [ ] Upload model artifacts (pickle files, ONNX, etc.)
-- [ ] List and search models
-- [ ] View model details and version history
-- [ ] Update deployment status (development → staging → production)
-- [ ] Dashboard with model statistics
+- [x] Register new ML models with metadata
+- [x] List and search models
+- [x] View model details and version history (new versions are added through the API)
+- [x] Update deployment status (development → staging → production)
+- [x] Dashboard with model statistics
 
 ### Future Enhancements
 
+- Upload model artifacts (pickle files, ONNX, etc.)
+- Add new versions from the UI
 - Model performance comparison charts
 - A/B testing support
 - Automated deployment to Kubernetes
@@ -89,7 +89,7 @@ The **ML Model Registry & Deployment Dashboard** provides:
 │  └──────────────────────────┼──────────────────────────────┘   │
 │                              │                                  │
 │  ┌──────────────────────────▼──────────────────────────────┐   │
-│  │              Repository Layer (Data Access)              │   │
+│  │                 SQLAlchemy (Data Access)                 │   │
 │  └──────────────────────────┬──────────────────────────────┘   │
 └──────────────────────────────┼──────────────────────────────────┘
                                │
@@ -111,8 +111,7 @@ The **ML Model Registry & Deployment Dashboard** provides:
 | ORM | SQLAlchemy | Database abstraction |
 | API Docs | OpenAPI 3.0 | Contract-first development |
 | Containerization | Docker + Docker Compose | Consistent environments |
-| CI/CD | GitHub Actions | Automated testing & deployment |
-| Cloud | Railway | Production hosting |
+| CI/CD | GitHub Actions | Automated tests and image builds |
 
 ## Project Structure
 
@@ -130,7 +129,7 @@ ml-model-registry/
 │   ├── Dockerfile
 │   ├── package.json
 │   ├── src/
-│   │   ├── components/
+│   │   ├── hooks/
 │   │   ├── services/
 │   │   │   └── api.ts          # Centralized API calls
 │   │   ├── pages/
@@ -167,7 +166,7 @@ git clone https://github.com/HighviewOne/ml-model-registry.git
 cd ml-model-registry
 
 # Start all services
-docker-compose up --build
+docker compose up --build
 
 # Access the application
 # Frontend: http://localhost:3000
@@ -193,6 +192,8 @@ npm install
 npm run dev
 ```
 
+Open http://localhost:3000. The dev server passes `/api` on to the backend on port 8000.
+
 ## API Documentation
 
 The API follows a contract-first approach. See the [OpenAPI specification](docs/openapi.yaml) for the complete API contract.
@@ -208,29 +209,25 @@ The API follows a contract-first approach. See the [OpenAPI specification](docs/
 | DELETE | /api/v1/models/{id} | Delete model |
 | GET | /api/v1/models/{id}/versions | List model versions |
 | POST | /api/v1/models/{id}/versions | Create new version |
+| POST | /api/v1/models/{id}/deploy | Change deployment status |
 | GET | /api/v1/stats | Get dashboard statistics |
 
 ## Testing
 
-```bash
-# Run all tests
-docker-compose run --rm backend pytest
-docker-compose run --rm frontend npm test
+After the local setup above:
 
-# Run with coverage
-docker-compose run --rm backend pytest --cov=app
+```bash
+# Backend (41 tests), from backend/ with the virtual environment active
+pytest
+pytest --cov=app
+
+# Frontend (12 tests), from frontend/
+npm test -- --run
 ```
 
 ## Deployment
 
-The API is deployed at: https://ml-model-registry-production.up.railway.app
-
-| Link | Description |
-|------|-------------|
-| [API Docs](https://ml-model-registry-production.up.railway.app/docs) | Interactive Swagger documentation |
-| [Health Check](https://ml-model-registry-production.up.railway.app/health) | API health status |
-| [Stats](https://ml-model-registry-production.up.railway.app/api/v1/stats) | Dashboard statistics |
-| [Models](https://ml-model-registry-production.up.railway.app/api/v1/models) | List all models |
+There is no live deployment at the moment. Use Docker Compose to run the app locally. `railway.json`, `nixpacks.toml` and `Procfile` hold the settings for running the API on Railway.
 
 ## AI-Assisted Development
 
